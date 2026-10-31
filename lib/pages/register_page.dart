@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../models/user_account.dart';
 import '../widgets/account_form.dart';
 import '../widgets/form_layout.dart';
-import 'profile_page.dart';
 
 class RegisterPage extends StatelessWidget {
   const RegisterPage({super.key, required this.account});
@@ -19,9 +18,10 @@ class RegisterPage extends StatelessWidget {
             buttonText: 'Зарегистрироваться',
             onSave: (name, email, password) {
               account.save(fullName: name, email: email, password: password);
-              Navigator.of(context).pushReplacement(
-                MaterialPageRoute<void>(
-                  builder: (_) => ProfilePage(account: account),
+              Navigator.pop(context);
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('Регистрация завершена. Войдите в аккаунт.'),
                 ),
               );
             },

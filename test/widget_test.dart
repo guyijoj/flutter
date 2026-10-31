@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:restaurant_app/main.dart';
-import 'package:restaurant_app/pages/restaurant_page.dart';
+import 'package:restaurant_app/pages/home_page.dart';
+import 'package:restaurant_app/pages/detail_page.dart';
+import 'package:restaurant_app/pages/loading_page.dart';
 
 void main() {
   Future<void> openApp(WidgetTester tester, Size size) async {
@@ -10,6 +12,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(const RestaurantApp());
+    await tester.pump(const Duration(seconds: 4));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextFormField).at(0), 'test123@mail.ru');
     await tester.enterText(find.byType(TextFormField).at(1), 'Test_123');
@@ -41,7 +44,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Каждая карточка показывает название блюда в SnackBar', (
+  testWidgets('Каждая карточка открывает своё блюдо, возврат сохраняет меню', (
     tester,
   ) async {
     await openApp(tester, const Size(375, 812));
@@ -54,16 +57,11 @@ void main() {
       await tester.scrollUntilVisible(card, 100, scrollable: scrollable);
       await tester.tap(card);
       await tester.pumpAndSettle();
-      expect(
-        find.descendant(
-          of: find.byType(SnackBar),
-          matching: find.text(dish.title),
-        ),
-        findsOneWidget,
-      );
-      await tester.pump(const Duration(seconds: 4));
+      expect(tester.widget<DetailPage>(find.byType(DetailPage)).dish, dish);
+      expect(find.text(dish.details), findsOneWidget);
+      await tester.pageBack();
       await tester.pumpAndSettle();
-      expect(find.byType(SnackBar), findsNothing);
+      expect(find.byType(HomePage), findsOneWidget);
     }
     expect(tester.takeException(), isNull);
   });
@@ -89,6 +87,61 @@ void main() {
     final footer = tester.getRect(find.text('ИКБО-63-23'));
     expect(footer.top, greaterThanOrEqualTo(56));
     expect(footer.bottom, lessThanOrEqualTo(320));
+    expect(tester.takeException(), isNull);
+  });
+  testWidgets('Заставка заменяется входом ровно через четыре секунды', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const RestaurantApp());
+    expect(find.byType(LoadingPage), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 3999));
+    expect(find.byType(LoadingPage), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 1));
+    await tester.pumpAndSettle();
+    expect(find.byType(LoadingPage), findsNothing);
+    expect(Navigator.of(tester.element(find.byType(Form))).canPop(), isFalse);
+  });
+
+  testWidgets('Сетка меняет число колонок на границе 600 пикселей', (
+    tester,
+  ) async {
+    await openApp(tester, const Size(600, 900));
+    int columns() =>
+        (tester
+                    .widget<GridView>(find.byKey(const ValueKey('dish-grid')))
+                    .gridDelegate
+                as SliverGridDelegateWithFixedCrossAxisCount)
+            .crossAxisCount;
+    expect(columns(), 1);
+    tester.view.physicalSize = const Size(601, 900);
+    await tester.pumpAndSettle();
+    expect(columns(), 2);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Нижняя навигация доступна в меню, деталях и профиле', (
+    tester,
+  ) async {
+    await openApp(tester, const Size(375, 812));
+    await tester.ensureVisible(find.byKey(const ValueKey('dish-pasta.jpg')));
+    await tester.tap(find.byKey(const ValueKey('dish-pasta.jpg')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(NavigationDestination, 'Профиль'));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
+      1,
+    );
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.byType(DetailPage), findsOneWidget);
+    await tester.tap(find.widgetWithText(NavigationDestination, 'Главная'));
+    await tester.pumpAndSettle();
+    expect(find.byType(HomePage), findsOneWidget);
+    expect(
+      Navigator.of(tester.element(find.byType(HomePage))).canPop(),
+      isFalse,
+    );
     expect(tester.takeException(), isNull);
   });
 }

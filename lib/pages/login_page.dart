@@ -3,8 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/user_account.dart';
 import '../widgets/form_layout.dart';
 import '../widgets/text_field.dart';
-import 'register_page.dart';
-import 'restaurant_page.dart';
+import '../routes.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key, required this.account});
@@ -37,11 +36,8 @@ class _LoginPageState extends State<LoginPage> {
       return;
     }
     FocusScope.of(context).unfocus();
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute<void>(
-        builder: (_) => RestaurantPage(account: widget.account),
-      ),
-    );
+    ScaffoldMessenger.of(context).clearSnackBars();
+    Navigator.pushReplacementNamed(context, Routes.home);
   }
 
   @override
@@ -115,11 +111,8 @@ class _LoginPageState extends State<LoginPage> {
               children: [
                 const Text('Нет аккаунта?'),
                 TextButton(
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => RegisterPage(account: widget.account),
-                    ),
-                  ),
+                  onPressed: () =>
+                      Navigator.pushNamed(context, Routes.register),
                   child: const Text('Зарегистрируйтесь'),
                 ),
               ],

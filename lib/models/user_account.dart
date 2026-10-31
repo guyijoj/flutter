@@ -1,7 +1,7 @@
 // Учебная модель: данные живут только до перезапуска приложения.
 // В реальном приложении проверку пароля выполняет сервер.
 class UserAccount {
-  String fullName = 'Иванов Иван Иванович';
+  String fullName = 'Нгуен Тхе Винь';
   String email = 'test123@mail.ru';
   String _password = 'Test_123';
   String avatar = 'assets/images/pasta.jpg';

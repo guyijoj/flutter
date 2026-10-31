@@ -5,6 +5,44 @@ import 'package:restaurant_app/models/user_account.dart';
 import 'package:restaurant_app/widgets/text_field.dart';
 
 void main() {
+  testWidgets('Выход из меню и профиля очищает историю и поля входа', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const RestaurantApp());
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pumpAndSettle();
+    for (final fromProfile in [false, true]) {
+      await tester.enterText(
+        find.byType(TextFormField).at(0),
+        'test123@mail.ru',
+      );
+      await tester.enterText(find.byType(TextFormField).at(1), 'Test_123');
+      await tester.ensureVisible(find.text('Войти'));
+      await tester.tap(find.text('Войти'));
+      await tester.pumpAndSettle();
+      if (fromProfile) {
+        await tester.tap(find.widgetWithText(NavigationDestination, 'Профиль'));
+        await tester.pumpAndSettle();
+      }
+      await tester.tap(find.byTooltip('Выйти'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text(
+          'Добро пожаловать!\nВойдите в свой аккаунт\nИли создайте новый',
+        ),
+        findsOneWidget,
+      );
+      for (final field in tester.widgetList<TextFormField>(
+        find.byType(TextFormField),
+      )) {
+        expect(field.controller!.text, isEmpty);
+      }
+      final context = tester.element(find.byType(Form));
+      expect(Navigator.of(context).canPop(), isFalse);
+      expect(tester.takeException(), isNull);
+    }
+  });
+
   test('Валидация обязательных полей, имени, email и сложности пароля', () {
     for (final type in InputFieldType.values) {
       expect(CustomTextFormField.validate(type, null), isNotNull);
@@ -75,6 +113,8 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(const RestaurantApp());
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Зарегистрируйтесь'));
     await tester.tap(find.text('Зарегистрируйтесь'));
     await tester.pumpAndSettle();
@@ -91,7 +131,18 @@ void main() {
     await tester.ensureVisible(find.text('Зарегистрироваться'));
     await tester.tap(find.text('Зарегистрироваться'));
     await tester.pumpAndSettle();
-    expect(find.text('Профиль'), findsOneWidget);
+    expect(
+      find.text('Регистрация завершена. Войдите в аккаунт.'),
+      findsOneWidget,
+    );
+    await tester.enterText(fields.at(0), 'anna@mail.ru');
+    await tester.enterText(fields.at(1), 'Anna+123');
+    await tester.ensureVisible(find.text('Войти'));
+    await tester.tap(find.text('Войти'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(NavigationDestination, 'Профиль'));
+    await tester.pumpAndSettle();
+    expect(find.text('Профиль'), findsWidgets);
     expect(find.text('Анна Иванова'), findsOneWidget);
     await tester.enterText(fields.at(0), 'Анна Петрова');
     await tester.enterText(fields.at(2), 'New_123');
@@ -118,6 +169,8 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(const RestaurantApp());
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Войти'));
     await tester.tap(find.text('Войти'));
     await tester.pumpAndSettle();

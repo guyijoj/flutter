@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import '../models/user_account.dart';
 import '../widgets/account_form.dart';
 import '../widgets/form_layout.dart';
-import 'restaurant_page.dart';
+import '../widgets/logout_button.dart';
+import '../routes.dart';
+import '../widgets/app_navigation_bar.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key, required this.account});
@@ -40,7 +42,12 @@ class _ProfilePageState extends State<ProfilePage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Профиль'), centerTitle: true),
+    appBar: AppBar(
+      title: const Text('Профиль'),
+      centerTitle: true,
+      actions: [LogoutButton(account: widget.account)],
+    ),
+    bottomNavigationBar: const AppNavigationBar(selectedIndex: 1),
     body: FormLayout(
       child: Column(
         children: [
@@ -85,10 +92,9 @@ class _ProfilePageState extends State<ProfilePage> {
           ),
           const SizedBox(height: 16),
           TextButton(
-            onPressed: () => Navigator.of(context).pushAndRemoveUntil(
-              MaterialPageRoute<void>(
-                builder: (_) => RestaurantPage(account: widget.account),
-              ),
+            onPressed: () => Navigator.pushNamedAndRemoveUntil(
+              context,
+              Routes.home,
               (_) => false,
             ),
             child: const Text('Перейти в меню ресторана'),
