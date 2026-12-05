@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'di/di.dart';
 import 'models/user_account.dart';
 import 'pages/login_page.dart';
 import 'pages/loading_page.dart';
@@ -9,7 +10,11 @@ import 'pages/home_page.dart';
 import 'pages/detail_page.dart';
 import 'routes.dart';
 
-void main() => runApp(const RestaurantApp());
+void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  setupDI();
+  runApp(const RestaurantApp());
+}
 
 class RestaurantApp extends StatefulWidget {
   const RestaurantApp({super.key});

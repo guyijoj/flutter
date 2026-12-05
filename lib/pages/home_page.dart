@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../models/user_account.dart';
+import '../di/di.dart';
 import '../models/dish.dart';
 import '../bloc/home/home_bloc.dart';
 import '../bloc/home/home_event.dart';
@@ -27,7 +28,7 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => HomeBloc()..add(const LoadDishes()),
+      create: (_) => getIt<HomeBloc>()..add(const LoadDishes()),
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Ресторан Basilico'),

@@ -1,3 +1,6 @@
+import 'package:drift/native.dart';
+import 'package:restaurant_app/data/app_database.dart';
+import 'package:restaurant_app/di/di.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:restaurant_app/main.dart';
@@ -5,6 +8,17 @@ import 'package:restaurant_app/models/user_account.dart';
 import 'package:restaurant_app/widgets/text_field.dart';
 
 void main() {
+  setUpAll(() {
+    setupDI();
+    getIt.unregister<AppDatabase>();
+    getIt.registerSingleton<AppDatabase>(
+      AppDatabase.forTesting(NativeDatabase.memory()),
+    );
+  });
+  tearDownAll(() async {
+    await getIt<AppDatabase>().close();
+    await getIt.reset();
+  });
   testWidgets('Выход из меню и профиля очищает историю и поля входа', (
     tester,
   ) async {

@@ -1,3 +1,6 @@
+import 'package:drift/native.dart';
+import 'package:restaurant_app/data/app_database.dart';
+import 'package:restaurant_app/di/di.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:restaurant_app/main.dart';
@@ -6,6 +9,17 @@ import 'package:restaurant_app/pages/detail_page.dart';
 import 'package:restaurant_app/pages/loading_page.dart';
 
 void main() {
+  setUpAll(() {
+    setupDI();
+    getIt.unregister<AppDatabase>();
+    getIt.registerSingleton<AppDatabase>(
+      AppDatabase.forTesting(NativeDatabase.memory()),
+    );
+  });
+  tearDownAll(() async {
+    await getIt<AppDatabase>().close();
+    await getIt.reset();
+  });
   Future<void> openApp(WidgetTester tester, Size size) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -57,7 +71,14 @@ void main() {
       await tester.scrollUntilVisible(card, 100, scrollable: scrollable);
       await tester.tap(card);
       await tester.pumpAndSettle();
-      expect(tester.widget<DetailPage>(find.byType(DetailPage)).dish, dish);
+      expect(
+        tester.widget<DetailPage>(find.byType(DetailPage)).dish.title,
+        dish.title,
+      );
+      expect(
+        tester.widget<DetailPage>(find.byType(DetailPage)).dish.image,
+        dish.image,
+      );
       expect(find.text(dish.details), findsOneWidget);
       await tester.pageBack();
       await tester.pumpAndSettle();
