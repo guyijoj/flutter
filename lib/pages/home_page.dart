@@ -1,5 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+
+import '../theme/theme_toggle_action.dart';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../models/user_account.dart';
@@ -33,6 +36,7 @@ class _HomePageState extends State<HomePage> {
         appBar: AppBar(
           title: const Text('Ресторан Basilico'),
           actions: [
+            const ThemeToggleAction(),
             LogoutButton(account: widget.account),
             IconButton(
               tooltip: 'Профиль',
@@ -40,7 +44,6 @@ class _HomePageState extends State<HomePage> {
               onPressed: () => Navigator.pushNamed(context, Routes.profile),
             ),
           ],
-          backgroundColor: Colors.green.shade100,
           centerTitle: true,
         ),
         bottomNavigationBar: const AppNavigationBar(),
@@ -156,10 +159,7 @@ class _HomePageState extends State<HomePage> {
                         child: Center(
                           child: ListTile(
                             key: ValueKey('dish-${dish.image}'),
-                            leading: const Icon(
-                              Icons.restaurant_menu,
-                              color: Colors.green,
-                            ),
+                            leading: const Icon(Icons.restaurant_menu),
                             title: Text(dish.title),
                             subtitle: Text(dish.description),
                             trailing: const Icon(Icons.chevron_right),

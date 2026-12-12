@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../theme/theme_toggle_action.dart';
+
 import '../models/user_account.dart';
 import '../widgets/form_layout.dart';
 import '../widgets/text_field.dart';
@@ -42,7 +44,10 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Basilico')),
+    appBar: AppBar(
+      title: const Text('Basilico'),
+      actions: const [ThemeToggleAction()],
+    ),
     body: FormLayout(
       child: Form(
         key: _formKey,

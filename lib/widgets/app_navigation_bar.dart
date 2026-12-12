@@ -10,8 +10,6 @@ class AppNavigationBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) => NavigationBar(
     selectedIndex: selectedIndex,
-    backgroundColor: Colors.green.shade50,
-    indicatorColor: Colors.green.shade200,
     onDestinationSelected: (index) {
       if (index == 0) {
         if (ModalRoute.of(context)?.settings.name != Routes.home) {

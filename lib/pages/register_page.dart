@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../theme/theme_toggle_action.dart';
+
 import '../models/user_account.dart';
 import '../widgets/account_form.dart';
 import '../widgets/form_layout.dart';
@@ -10,7 +12,11 @@ class RegisterPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Регистрация'), centerTitle: true),
+    appBar: AppBar(
+      title: const Text('Регистрация'),
+      centerTitle: true,
+      actions: const [ThemeToggleAction()],
+    ),
     body: FormLayout(
       child: Column(
         children: [

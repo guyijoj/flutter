@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../theme/theme_toggle_action.dart';
+
 import '../models/user_account.dart';
 import '../widgets/account_form.dart';
 import '../widgets/form_layout.dart';
@@ -45,7 +47,10 @@ class _ProfilePageState extends State<ProfilePage> {
     appBar: AppBar(
       title: const Text('Профиль'),
       centerTitle: true,
-      actions: [LogoutButton(account: widget.account)],
+      actions: [
+        const ThemeToggleAction(),
+        LogoutButton(account: widget.account),
+      ],
     ),
     bottomNavigationBar: const AppNavigationBar(selectedIndex: 1),
     body: FormLayout(

@@ -35,6 +35,41 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets('Тема меняется и сохраняется при переходе к блюду', (
+    tester,
+  ) async {
+    await openApp(tester, const Size(375, 812));
+    expect(
+      Theme.of(tester.element(find.byType(HomePage))).brightness,
+      Brightness.light,
+    );
+    await tester.tap(find.byTooltip('Тёмная тема'));
+    await tester.pumpAndSettle();
+    expect(
+      Theme.of(tester.element(find.byType(HomePage))).brightness,
+      Brightness.dark,
+    );
+    await tester.ensureVisible(find.byKey(const ValueKey('dish-pasta.jpg')));
+    await tester.tap(find.byKey(const ValueKey('dish-pasta.jpg')));
+    await tester.pumpAndSettle();
+    expect(
+      Theme.of(tester.element(find.byType(DetailPage))).brightness,
+      Brightness.dark,
+    );
+    await tester.tap(find.byTooltip('Светлая тема'));
+    await tester.pumpAndSettle();
+    expect(
+      Theme.of(tester.element(find.byType(DetailPage))).brightness,
+      Brightness.light,
+    );
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(
+      Theme.of(tester.element(find.byType(HomePage))).brightness,
+      Brightness.light,
+    );
+  });
+
   testWidgets('Галерея прокручивается до последнего изображения', (
     tester,
   ) async {

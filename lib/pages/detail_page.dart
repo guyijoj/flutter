@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../theme/theme_toggle_action.dart';
+
 import '../widgets/app_navigation_bar.dart';
 import 'home_page.dart';
 
@@ -10,7 +12,11 @@ class DetailPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(dish.title), centerTitle: true),
+    appBar: AppBar(
+      title: Text(dish.title),
+      centerTitle: true,
+      actions: const [ThemeToggleAction()],
+    ),
     bottomNavigationBar: const AppNavigationBar(),
     body: SafeArea(
       child: Center(

@@ -30,7 +30,7 @@ class _LoadingPageState extends State<LoadingPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    backgroundColor: Colors.green.shade50,
+    backgroundColor: Theme.of(context).colorScheme.surface,
     body: const SafeArea(
       child: Center(
         child: SingleChildScrollView(
